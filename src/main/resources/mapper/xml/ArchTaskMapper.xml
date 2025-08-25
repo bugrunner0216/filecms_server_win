@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nineshadow.arch.mapper.ArchTaskMapper">
+    <select id="listByType" resultType="com.nineshadow.arch.entity.ArchTask">
+      select * from arch_task where task_type = #{type}
+    </select>
+    <select id="listByExecTime" resultType="com.nineshadow.arch.entity.ArchTask">
+        SELECT task_type,
+               area,
+               MAX(area) as area,
+               MAX(id)   as id
+        FROM arch_task
+        WHERE
+            exec_time &lt;= #{time}
+          AND
+            HOUR(exec_time) = HOUR(#{time})
+          AND
+            MINUTE(exec_time) = MINUTE(#{time})
+          AND
+            repeat_time LIKE CONCAT('%', #{toDayZhWeek}, '%')
+        GROUP BY task_type, area
+    </select>
+</mapper>

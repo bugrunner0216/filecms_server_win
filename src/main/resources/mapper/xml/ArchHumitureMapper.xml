@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nineshadow.arch.mapper.ArchHumitureMapper">
+    <select id="listByFrameIdAndTime" resultType="com.nineshadow.arch.vo.HumitureVo">
+        SELECT
+            id,
+            temperature/10.00 as temperature,
+            humidity,
+            frame_id,
+            create_time,
+            update_time
+            FROM arch_humiture WHERE
+                                        frame_id = #{frameId}
+                                      AND
+                                        create_time > #{startTime}
+                                      AND
+                                        create_time &lt; #{endTime}
+                                    ORDER BY id DESC
+    </select>
+</mapper>

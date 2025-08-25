@@ -1,0 +1,80 @@
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nineshadow.arch.mapper.ArchPersonalizedMapper">
+  <resultMap id="BaseResultMap" type="com.nineshadow.arch.entity.ArchPersonalized">
+    <id column="id" jdbcType="INTEGER" property="id" />
+    <result column="user_id" jdbcType="INTEGER" property="userId" />
+    <result column="table_id" jdbcType="INTEGER" property="tableId" />
+    <result column="title" jdbcType="VARCHAR" property="title" />
+    <result column="width" jdbcType="INTEGER" property="width" />
+    <result column="visual_flag" jdbcType="TINYINT" property="visualFlag" />
+    <result column="query_flag" jdbcType="TINYINT" property="queryFlag" />
+    <result column="fixed" jdbcType="TINYINT" property="fixed" />
+    <result column="sorter" jdbcType="TINYINT" property="sorter" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    id, user_id, table_id, title, width, visual_flag, query_flag, fixed, sorter, create_time,
+    update_time
+  </sql>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from arch_personalized
+    where id = #{id,jdbcType=INTEGER}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Integer">
+    delete from arch_personalized
+    where id = #{id,jdbcType=INTEGER}
+  </delete>
+  <update id="updateByPrimaryKeySelective" parameterType="com.nineshadow.arch.entity.ArchPersonalized">
+    update arch_personalized
+    <set>
+      <if test="userId != null">
+        user_id = #{userId,jdbcType=INTEGER},
+      </if>
+      <if test="tableId != null">
+        table_id = #{tableId,jdbcType=INTEGER},
+      </if>
+      <if test="title != null">
+        title = #{title,jdbcType=VARCHAR},
+      </if>
+      <if test="width != null">
+        width = #{width,jdbcType=INTEGER},
+      </if>
+      <if test="visualFlag != null">
+        visual_flag = #{visualFlag,jdbcType=TINYINT},
+      </if>
+      <if test="queryFlag != null">
+        query_flag = #{queryFlag,jdbcType=TINYINT},
+      </if>
+      <if test="fixed != null">
+        fixed = #{fixed,jdbcType=TINYINT},
+      </if>
+      <if test="sorter != null">
+        sorter = #{sorter,jdbcType=TINYINT},
+      </if>
+      <if test="createTime != null">
+        create_time = #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateTime != null">
+        update_time = #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+    </set>
+    where id = #{id,jdbcType=INTEGER}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.nineshadow.arch.entity.ArchPersonalized">
+    update arch_personalized
+    set user_id = #{userId,jdbcType=INTEGER},
+      table_id = #{tableId,jdbcType=INTEGER},
+      title = #{title,jdbcType=VARCHAR},
+      width = #{width,jdbcType=INTEGER},
+      visual_flag = #{visualFlag,jdbcType=TINYINT},
+      query_flag = #{queryFlag,jdbcType=TINYINT},
+      fixed = #{fixed,jdbcType=TINYINT},
+      sorter = #{sorter,jdbcType=TINYINT},
+      create_time = #{createTime,jdbcType=TIMESTAMP},
+      update_time = #{updateTime,jdbcType=TIMESTAMP}
+    where id = #{id,jdbcType=INTEGER}
+  </update>
+</mapper>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nineshadow.arch.mapper.ArchUserRoleLogMapper">
+    <sql id="Base_Column_List">
+      id,user_id,role_id,create_time,update_time
+    </sql>
+    <select id="pageRoleListByUserId" resultType="com.nineshadow.arch.vo.UserRoleLogVo">
+        SELECT ar.id,ar.name,#{userId} as userId, ar.describe,
+        IF(aurl.id IS NULL,0,1)as type
+        <!-- DECODE(aurl.id,NULL,0,1) as type-->
+        FROM arch_role as ar LEFT JOIN arch_user_role_log as aurl
+        ON ar.id = aurl.role_id
+        AND aurl.user_id = #{userId}
+    </select>
+    <select id="getByRoleIdAndUserId" resultType="com.nineshadow.arch.entity.ArchUserRoleLog">
+        SELECT <include refid="Base_Column_List"/> FROM arch_user_role_log WHERE role_id=#{roleId} AND user_id=#{userId} limit 1
+    </select>
+
+</mapper>

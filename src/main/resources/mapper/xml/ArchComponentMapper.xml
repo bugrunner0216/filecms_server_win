@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nineshadow.arch.mapper.ArchComponentMapper">
+    <resultMap id="BaseResultMap" type="com.nineshadow.arch.entity.ArchComponent">
+        <id column="id" jdbcType="INTEGER" property="id"/>
+        <result column="parent_id" jdbcType="INTEGER" property="parentId"/>
+        <result column="url" jdbcType="VARCHAR" property="url"/>
+        <result column="component" jdbcType="VARCHAR" property="component"/>
+        <result column="component_name" jdbcType="VARCHAR" property="componentName"/>
+        <result column="menu_type" jdbcType="TINYINT" property="menuType"/>
+        <result column="create_time" jdbcType="TIMESTAMP" property="createTime"/>
+        <result column="update_time" jdbcType="TIMESTAMP" property="updateTime"/>
+    </resultMap>
+    <sql id="Base_Column_List">
+    id, parent_id, url, component, component_name, menu_type, create_time, update_time
+  </sql>
+    <select id="selectByPrimaryKey" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from arch_component
+        where id = #{id,jdbcType=INTEGER}
+    </select>
+    <select id="getUserComponentIds" resultType="java.lang.Integer">
+        <!-- 查询的组件 -->
+        select component_id FROM arch_role_fun_permission WHERE role_id in(
+            <!-- 用户角色 -->
+            SELECT role_id FROM arch_user_role_log WHERE user_id=#{loginId}
+            union
+            <!-- 小组角色 -->
+            SELECT role_id FROM arch_group_role WHERE group_id IN(
+              SELECT group_id FROM arch_user_group_log WHERE user_id=#{loginId}
+            )
+        )
+    </select>
+    <select id="listUrl" resultType="java.lang.String">
+        select component FROM arch_component
+    </select>
+    <select id="listUrlByUserId" resultType="java.lang.String">
+        /*select url FROM arch_component WHERE  id in(*/
+            <!-- 查询的组件 -->
+            select DISTINCT ac.component FROM arch_role_fun_permission as arfp,arch_component as ac
+            WHERE arfp.component_id = ac.id AND arfp.role_id in(
+                <!-- 用户角色 -->
+                SELECT role_id FROM arch_user_role_log WHERE user_id=#{loginId}
+                union
+                <!-- 小组角色 -->
+                SELECT role_id FROM arch_group_role WHERE group_id IN(
+                  SELECT group_id FROM arch_user_group_log WHERE user_id=#{loginId}
+                )
+            )
+       /* )*/
+    </select>
+    <select id="getByComponent" resultType="com.nineshadow.arch.entity.ArchComponent">
+        SELECT * FROM arch_component WHERE component = #{name} limit 1
+    </select>
+    <select id="getParentIdById" resultType="java.lang.Integer">
+        SELECT parent_id from arch_component WHERE id = #{id}
+    </select>
+    <select id="listIdsByParentId" resultType="java.lang.Integer">
+        SELECT id FROM arch_component WHERE parent_id = #{parentId}
+    </select>
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Integer">
+    delete from arch_component
+    where id = #{id,jdbcType=INTEGER}
+  </delete>
+    <update id="updateByPrimaryKeySelective" parameterType="com.nineshadow.arch.entity.ArchComponent">
+        update arch_component
+        <set>
+            <if test="parentId != null">
+                parent_id = #{parentId,jdbcType=INTEGER},
+            </if>
+            <if test="url != null">
+                url = #{url,jdbcType=VARCHAR},
+            </if>
+            <if test="component != null">
+                component = #{component,jdbcType=VARCHAR},
+            </if>
+            <if test="componentName != null">
+                component_name = #{componentName,jdbcType=VARCHAR},
+            </if>
+            <if test="menuType != null">
+                menu_type = #{menuType,jdbcType=TINYINT},
+            </if>
+            <if test="createTime != null">
+                create_time = #{createTime,jdbcType=TIMESTAMP},
+            </if>
+            <if test="updateTime != null">
+                update_time = #{updateTime,jdbcType=TIMESTAMP},
+            </if>
+        </set>
+        where id = #{id,jdbcType=INTEGER}
+    </update>
+    <update id="updateByPrimaryKey" parameterType="com.nineshadow.arch.entity.ArchComponent">
+    update arch_component
+    set parent_id = #{parentId,jdbcType=INTEGER},
+      url = #{url,jdbcType=VARCHAR},
+      component = #{component,jdbcType=VARCHAR},
+      component_name = #{componentName,jdbcType=VARCHAR},
+      menu_type = #{menuType,jdbcType=TINYINT},
+      create_time = #{createTime,jdbcType=TIMESTAMP},
+      update_time = #{updateTime,jdbcType=TIMESTAMP}
+    where id = #{id,jdbcType=INTEGER}
+  </update>
+</mapper>

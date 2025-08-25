@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nineshadow.arch.mapper.ArchRoleMapper">
+  <resultMap id="BaseResultMap" type="com.nineshadow.arch.entity.ArchRole">
+    <id column="id" jdbcType="INTEGER" property="id" />
+    <id column="type" jdbcType="INTEGER" property="type" />
+    <result column="name" jdbcType="VARCHAR" property="name" />
+    <result column="describe" jdbcType="VARCHAR" property="describe" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    id,`type`, `name`, `describe`, create_time, update_time
+  </sql>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from arch_role
+    where id = #{id,jdbcType=INTEGER}
+  </select>
+    <select id="pageList" resultType="com.nineshadow.arch.vo.RoleListVo">
+      SELECT <include refid="Base_Column_List"/> FROM arch_role ORDER BY create_time DESC
+    </select>
+  <select id="noPermission" resultType="java.lang.Boolean">
+    SELECT count(1) == 0 FROM arch_role where type > 0
+    AND id IN (
+      <!-- 用户角色 -->
+      SELECT role_id FROM arch_user_role_log WHERE user_id=#{userId}
+      union
+      <!-- 小组角色 -->
+      SELECT role_id FROM arch_group_role WHERE group_id IN(
+        SELECT group_id FROM arch_user_group_log WHERE user_id=#{userId}
+      )
+    )
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Integer">
+    delete from arch_role
+    where id = #{id,jdbcType=INTEGER}
+  </delete>
+  <update id="updateByPrimaryKeySelective" parameterType="com.nineshadow.arch.entity.ArchRole">
+    update arch_role
+    <set>
+      <if test="type != null">
+        type = #{type,jdbcType=INTEGER},
+      </if>
+      <if test="name != null">
+        name = #{name,jdbcType=VARCHAR},
+      </if>
+      <if test="describe != null">
+        describe = #{describe,jdbcType=VARCHAR},
+      </if>
+      <if test="createTime != null">
+        create_time = #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateTime != null">
+        update_time = #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+    </set>
+    where id = #{id,jdbcType=INTEGER}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.nineshadow.arch.entity.ArchRole">
+    update
+      arch_role
+    set
+      type = #{type,jdbcType=INTEGER},
+      name = #{name,jdbcType=VARCHAR},
+      describe = #{describe,jdbcType=VARCHAR},
+      create_time = #{createTime,jdbcType=TIMESTAMP},
+      update_time = #{updateTime,jdbcType=TIMESTAMP}
+    where id = #{id,jdbcType=INTEGER}
+  </update>
+</mapper>

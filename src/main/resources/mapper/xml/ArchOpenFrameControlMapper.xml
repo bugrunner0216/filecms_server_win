@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nineshadow.arch.mapper.ArchOpenFrameControlMapper">
+  <resultMap id="BaseResultMap" type="com.nineshadow.arch.entity.ArchOpenFrameControl">
+    <id column="id" jdbcType="INTEGER" property="id" />
+    <result column="open_shelf_flag" jdbcType="TINYINT" property="openShelfFlag" />
+    <result column="close_shelf_flag" jdbcType="TINYINT" property="closeShelfFlag" />
+    <result column="air_flag" jdbcType="TINYINT" property="airFlag" />
+    <result column="stop_flag" jdbcType="TINYINT" property="stopFlag" />
+    <result column="position_flag" jdbcType="TINYINT" property="positionFlag" />
+    <result column="announce_flag" jdbcType="TINYINT" property="announceFlag" />
+    <result column="humiture_set_flag" jdbcType="TINYINT" property="humitureSetFlag" />
+    <result column="protect_flag" jdbcType="TINYINT" property="protectFlag" />
+    <result column="protect_power" jdbcType="INTEGER" property="protectPower" />
+    <result column="schedule_flag" jdbcType="TINYINT" property="scheduleFlag" />
+    <result column="humiture_acquire_flag" jdbcType="TINYINT" property="humitureAcquireFlag" />
+    <result column="air_quality_flag" jdbcType="TINYINT" property="airQualityFlag" />
+    <result column="sound_flag" jdbcType="TINYINT" property="soundFlag" />
+    <result column="system_lock_flag" jdbcType="TINYINT" property="systemLockFlag" />
+    <result column="flag_set_flag" jdbcType="TINYINT" property="flagSetFlag" />
+    <result column="power_close_flag" jdbcType="TINYINT" property="powerCloseFlag" />
+    <result column="speed_flag" jdbcType="TINYINT" property="speedFlag" />
+    <result column="flush_flag" jdbcType="TINYINT" property="flushFlag" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    id, open_shelf_flag, close_shelf_flag, air_flag, stop_flag, position_flag, announce_flag,
+    humiture_set_flag, protect_flag, protect_power, schedule_flag, humiture_acquire_flag,
+    air_quality_flag, sound_flag, system_lock_flag, flag_set_flag, power_close_flag,
+    speed_flag, flush_flag, create_time, update_time
+  </sql>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from arch_open_frame_control
+    where id = #{id,jdbcType=INTEGER}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Integer">
+    delete from arch_open_frame_control
+    where id = #{id,jdbcType=INTEGER}
+  </delete>
+  <update id="updateByPrimaryKeySelective" parameterType="com.nineshadow.arch.entity.ArchOpenFrameControl">
+    update arch_open_frame_control
+    <set>
+      <if test="openShelfFlag != null">
+        open_shelf_flag = #{openShelfFlag,jdbcType=TINYINT},
+      </if>
+      <if test="closeShelfFlag != null">
+        close_shelf_flag = #{closeShelfFlag,jdbcType=TINYINT},
+      </if>
+      <if test="airFlag != null">
+        air_flag = #{airFlag,jdbcType=TINYINT},
+      </if>
+      <if test="stopFlag != null">
+        stop_flag = #{stopFlag,jdbcType=TINYINT},
+      </if>
+      <if test="positionFlag != null">
+        position_flag = #{positionFlag,jdbcType=TINYINT},
+      </if>
+      <if test="announceFlag != null">
+        announce_flag = #{announceFlag,jdbcType=TINYINT},
+      </if>
+      <if test="humitureSetFlag != null">
+        humiture_set_flag = #{humitureSetFlag,jdbcType=TINYINT},
+      </if>
+      <if test="protectFlag != null">
+        protect_flag = #{protectFlag,jdbcType=TINYINT},
+      </if>
+      <if test="protectPower != null">
+        protect_power = #{protectPower,jdbcType=INTEGER},
+      </if>
+      <if test="scheduleFlag != null">
+        schedule_flag = #{scheduleFlag,jdbcType=TINYINT},
+      </if>
+      <if test="humitureAcquireFlag != null">
+        humiture_acquire_flag = #{humitureAcquireFlag,jdbcType=TINYINT},
+      </if>
+      <if test="airQualityFlag != null">
+        air_quality_flag = #{airQualityFlag,jdbcType=TINYINT},
+      </if>
+      <if test="soundFlag != null">
+        sound_flag = #{soundFlag,jdbcType=TINYINT},
+      </if>
+      <if test="systemLockFlag != null">
+        system_lock_flag = #{systemLockFlag,jdbcType=TINYINT},
+      </if>
+      <if test="flagSetFlag != null">
+        flag_set_flag = #{flagSetFlag,jdbcType=TINYINT},
+      </if>
+      <if test="powerCloseFlag != null">
+        power_close_flag = #{powerCloseFlag,jdbcType=TINYINT},
+      </if>
+      <if test="speedFlag != null">
+        speed_flag = #{speedFlag,jdbcType=TINYINT},
+      </if>
+      <if test="flushFlag != null">
+        flush_flag = #{flushFlag,jdbcType=TINYINT},
+      </if>
+      <if test="createTime != null">
+        create_time = #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateTime != null">
+        update_time = #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+    </set>
+    where id = #{id,jdbcType=INTEGER}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.nineshadow.arch.entity.ArchOpenFrameControl">
+    update arch_open_frame_control
+    set open_shelf_flag = #{openShelfFlag,jdbcType=TINYINT},
+      close_shelf_flag = #{closeShelfFlag,jdbcType=TINYINT},
+      air_flag = #{airFlag,jdbcType=TINYINT},
+      stop_flag = #{stopFlag,jdbcType=TINYINT},
+      position_flag = #{positionFlag,jdbcType=TINYINT},
+      announce_flag = #{announceFlag,jdbcType=TINYINT},
+      humiture_set_flag = #{humitureSetFlag,jdbcType=TINYINT},
+      protect_flag = #{protectFlag,jdbcType=TINYINT},
+      protect_power = #{protectPower,jdbcType=INTEGER},
+      schedule_flag = #{scheduleFlag,jdbcType=TINYINT},
+      humiture_acquire_flag = #{humitureAcquireFlag,jdbcType=TINYINT},
+      air_quality_flag = #{airQualityFlag,jdbcType=TINYINT},
+      sound_flag = #{soundFlag,jdbcType=TINYINT},
+      system_lock_flag = #{systemLockFlag,jdbcType=TINYINT},
+      flag_set_flag = #{flagSetFlag,jdbcType=TINYINT},
+      power_close_flag = #{powerCloseFlag,jdbcType=TINYINT},
+      speed_flag = #{speedFlag,jdbcType=TINYINT},
+      flush_flag = #{flushFlag,jdbcType=TINYINT},
+      create_time = #{createTime,jdbcType=TIMESTAMP},
+      update_time = #{updateTime,jdbcType=TIMESTAMP}
+    where id = #{id,jdbcType=INTEGER}
+  </update>
+</mapper>

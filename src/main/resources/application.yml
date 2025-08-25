@@ -1,0 +1,10 @@
+spring:
+  application:
+    name: arch
+  profiles:
+    active: prod #dev prod devdm8 dm8
+hardware:
+  # 硬件ip
+  domain: http://127.0.0.1:3000 #http://192.168.1.106:3000
+  # 回调地址
+  callback: http://127.0.0.1:8080/arch/common/callback #http://192.168.1.106:8080/arch/common/callback

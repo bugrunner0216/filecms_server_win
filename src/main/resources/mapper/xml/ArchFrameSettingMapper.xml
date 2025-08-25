@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nineshadow.arch.mapper.ArchFrameSettingMapper">
+    <resultMap id="BaseResultMap" type="com.nineshadow.arch.entity.ArchFrameSetting">
+        <id column="ID" jdbcType="INTEGER" property="id"/>
+        <result column="COLUMNS" jdbcType="INTEGER" property="columns"/>
+        <result column="NODE" jdbcType="INTEGER" property="node"/>
+        <result column="ORDER_TYPE" jdbcType="INTEGER" property="orderType"/>
+        <result column="NUM" jdbcType="INTEGER" property="num"/>
+    </resultMap>
+    <sql id="Base_Column_List">
+      ID, COLUMNS, NODE, ORDER_TYPE, NUM, USER_ID, LAYER, FACE_TYPE, CREATE_TIME, UPDATE_TIME,LEFT_NAME,RIGHT_NAME,NODE_ORDER,STOREY_NAME_ORDER
+    </sql>
+    <select id="selectByPrimaryKey" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from ARCH_FRAME_SETTING
+        where ID = #{id,jdbcType=INTEGER}
+    </select>
+    <select id="getIdByUserId" resultType="java.lang.Integer">
+      SELECT ID FROM ARCH_FRAME_SETTING WHERE USER_ID = #{userId}
+    </select>
+    <select id="getByUserId" resultType="com.nineshadow.arch.entity.ArchFrameSetting">
+      SELECT
+      <include refid="Base_Column_List"/>
+      FROM ARCH_FRAME_SETTING WHERE USER_ID = #{userId}
+    </select>
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Integer">
+      delete from ARCH_FRAME_SETTING
+      where ID = #{id,jdbcType=INTEGER}
+    </delete>
+    <update id="updateByPrimaryKeySelective" parameterType="com.nineshadow.arch.entity.ArchFrameSetting">
+        update ARCH_FRAME_SETTING
+        <set>
+            <if test="columns != null">
+                COLUMNS = #{columns,jdbcType=INTEGER},
+            </if>
+            <if test="node != null">
+                NODE = #{node,jdbcType=INTEGER},
+            </if>
+            <if test="orderType != null">
+                ORDER_TYPE = #{orderType,jdbcType=INTEGER},
+            </if>
+            <if test="num != null">
+                NUM = #{num,jdbcType=INTEGER},
+            </if>
+            <if test="userId != null">
+                USER_ID = #{userId,jdbcType=INTEGER},
+            </if>
+            <if test="createTime != null">
+                CREATE_TIME = #{createTime,jdbcType=TIMESTAMP},
+            </if>
+            <if test="updateTime != null">
+                UPDATE_TIME = #{updateTime,jdbcType=TIMESTAMP},
+            </if>
+            <if test="layer != null">
+                LAYER = #{layer,jdbcType=INTEGER},
+            </if>
+            <if test="faceType != null">
+                FACE_TYPE = #{faceType,jdbcType=INTEGER},
+            </if>
+        </set>
+        where ID = #{id,jdbcType=INTEGER}
+    </update>
+    <update id="updateByPrimaryKey" parameterType="com.nineshadow.arch.entity.ArchFrameSetting">
+    update ARCH_FRAME_SETTING
+    set COLUMNS = #{columns,jdbcType=INTEGER},
+      NODE = #{node,jdbcType=INTEGER},
+      ORDER_TYPE = #{orderType,jdbcType=INTEGER},
+      NUM = #{num,jdbcType=INTEGER},
+      USER_ID = #{userId,jdbcType=INTEGER},
+      CREATE_TIME = #{createTime,jdbcType=TIMESTAMP},
+      UPDATE_TIME = #{updateTime,jdbcType=TIMESTAMP},
+      LAYER = #{layer,jdbcType=INTEGER},
+      FACE_TYPE = #{faceType,jdbcType=INTEGER}
+    where ID = #{id,jdbcType=INTEGER}
+  </update>
+</mapper>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nineshadow.arch.mapper.ArchPrintMapper">
+    <resultMap id="BaseResultMap" type="com.nineshadow.arch.entity.ArchPrint">
+        <id column="id" jdbcType="INTEGER" property="id"/>
+        <result column="template" jdbcType="TINYINT" property="template"/>
+        <result column="apply" jdbcType="TINYINT" property="apply"/>
+        <result column="style" jdbcType="TINYINT" property="style"/>
+        <result column="length" jdbcType="INTEGER" property="length"/>
+        <result column="width" jdbcType="INTEGER" property="width"/>
+        <result column="type" jdbcType="SMALLINT" property="type"/>
+        <result column="code_top_shift" jdbcType="INTEGER" property="codeTopShift"/>
+        <result column="code_lift_shift" jdbcType="INTEGER" property="codeLiftShift"/>
+        <result column="font_name" jdbcType="VARCHAR" property="fontName"/>
+        <result column="alignment" jdbcType="TINYINT" property="alignment"/>
+        <result column="font_size" jdbcType="INTEGER" property="fontSize"/>
+        <result column="font_interval" jdbcType="INTEGER" property="fontInterval"/>
+        <result column="font_top_shift" jdbcType="INTEGER" property="fontTopShift"/>
+        <result column="font_lift_shift" jdbcType="INTEGER" property="fontLiftShift"/>
+        <result column="create_time" jdbcType="TIMESTAMP" property="createTime"/>
+        <result column="update_time" jdbcType="TIMESTAMP" property="updateTime"/>
+    </resultMap>
+    <sql id="allDto">
+        id,template,style,length,width,type,code_top_shift,code_lift_shift,font_name,
+        alignment,font_size,font_interval,font_top_shift,font_lift_shift,create_time,
+        update_time,apply
+    </sql>
+    <sql id="notTimeDto">
+        id,template,style,length,width,type,code_top_shift,code_lift_shift,font_name,
+        alignment,font_size,font_interval,font_top_shift,font_lift_shift,apply
+    </sql>
+    <select id="getByTemplateAndStyle" resultType="com.nineshadow.arch.entity.ArchPrint">
+        SELECT
+            <include refid="notTimeDto"/>
+        FROM
+            arch_print
+        <where>
+            <if test="template!=null">
+                AND template = #{template}
+            </if>
+            <if test="style!=null">
+                AND style = #{style}
+            </if>
+        </where>
+    </select>
+    <select id="getApplyByTemplate" resultType="com.nineshadow.arch.entity.ArchPrint">
+        SELECT
+            <include refid="notTimeDto"/>
+        FROM
+        arch_print
+        where
+            template = #{template}
+            AND
+            apply = 1
+    </select>
+</mapper>

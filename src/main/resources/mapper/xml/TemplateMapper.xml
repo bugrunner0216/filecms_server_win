@@ -1,0 +1,345 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nineshadow.arch.mapper.TemplateMapper">
+	<!--    修改模板数据-->
+	<update id="editData">
+		update ${tableName} set
+		<foreach collection="data.keys" item="key" separator=",">
+            ${key} = #{data[${key}]}
+        </foreach>
+		where ID = #{id}
+	</update>
+	<!--    上下架-->
+	<update id="updateStatus">
+        update ${tableName}
+        set STATUS = #{status}
+        where ID = #{id}
+    </update>
+    <!--    全部上下架-->
+    <update id="updateAllStatus">
+        update ${tableName}
+        set STATUS = #{status}
+        <where>
+            <if test="status==1">
+                `POSITION` is not null
+            </if>
+        </where>
+    </update>
+	<!--    查询模板数据-->
+	<select id="page" resultType="java.util.HashMap">
+        ${sql}
+    </select>
+	<!--    添加模板数据-->
+	<insert id="addData">
+		insert into ${tableName}
+		<foreach collection="data.keys" separator="," item="key" open="(" close=")">
+            ${key}
+        </foreach>
+		values
+		<foreach collection="data.keys" item="key" separator="," open="(" close=")">
+            #{data[${key}]}
+        </foreach>
+	</insert>
+	<!-- 生成表 -->
+	<select id="generateTable">
+		CREATE TABLE ${tableName} (
+        <!-- ID int NOT NULL IDENTITY(1,1),-->
+        ID int NOT NULL AUTO_INCREMENT,
+		<foreach collection="tableFields" item="field" close="," separator=",">
+			<choose>
+				<when test="field.fieldType != null and field.fieldType == 'dict'">
+                    ${field.fieldName} varchar(255)
+                </when>
+				<otherwise>
+                    ${field.fieldName} ${field.fieldType}
+                </otherwise>
+			</choose>
+		</foreach>
+        <!--正文页数-->
+        <!--MAIN_PAGE int default 0,-->
+        <!--附件页数-->
+        <!--SUB_PAGE int default 0,-->
+
+        <!--所有档案模板必备字段-->
+        <!--附件 多个url以#分隔符-->
+        ATTACHMENT varchar(255) default null,
+        <!--是否保存 0否 1是-->
+        SAVE_FLAG int default 0,
+        <!--区-->
+        AREA int default 0,
+        <!--位置-->
+        POSITION varchar(255) default null,
+        <!--在库状态 0待上架 1在库 2外借中 3外借超时 4遗失-->
+        STATUS int default 0,
+        <!--逻辑删除 0否 1是-->
+        DELETE_FLAG int default 0,
+        PRIMARY KEY (ID)
+        )
+	</select>
+	<!--    添加字段-->
+	<insert id="addField">
+        alter table ${tableName}
+            add
+        <!--达梦 ${field.fieldName} -->
+        <choose>
+            <when test="field.fieldType != null and field.fieldType == 'dict'">
+                ${field.fieldName} varchar(255)
+            </when>
+            <otherwise>
+                ${field.fieldName} ${field.fieldType}
+            </otherwise>
+        </choose>
+    </insert>
+    <insert id="addFieldComments">
+        <!-- COMMENT ON COLUMN ${tableName}.${fieldName} IS '${comments}' -->
+        ALTER TABLE ${tableName}
+        CHANGE COLUMN ${fieldName} ${fieldName} ${fieldType} COMMENT '${comments}';
+    </insert>
+    <insert id="addBots">
+        CREATE INDEX ${name} ON ${tableName} (${fieldName});
+    </insert>
+    <!--    更改字段-->
+	<select id="changeField">
+		alter table ${tableName}
+        change ${fieldName}
+		<choose>
+			<when test="field.fieldType != null and field.fieldType == 'dict'">
+                ${field.fieldName} varchar(255)
+            </when>
+			<otherwise>
+                ${field.fieldName} ${field.fieldType}
+            </otherwise>
+		</choose>
+<!--        alter table ${tableName}-->
+<!--        modify ${fieldName}-->
+<!--        <choose>-->
+<!--            <when test="field.fieldType != null and field.fieldType == 'dict'">-->
+<!--                varchar(255)-->
+<!--            </when>-->
+<!--            <otherwise>-->
+<!--                ${field.fieldType}-->
+<!--            </otherwise>-->
+<!--        </choose>-->
+<!--        GO-->
+<!--        alter table ${tableName} rename column ${fieldName} to ${field.fieldName};-->
+	</select>
+	<!--    删除字段-->
+	<delete id="deleteField">
+        alter table ${tableName}
+            drop ${fieldName}
+    </delete>
+	<!--    删除模板-->
+	<delete id="deleteTemplate">
+        drop table ${tableName}
+    </delete>
+    <!--    改变删除状态-->
+	<update id="updateDeletedStatus">
+        update ${tableName}
+        set DELETE_FLAG = #{status}
+        where ID = #{id}
+    </update>
+	<!--更新位置信息-->
+	<update id="updatePosition">
+        update ${tableName}
+        set POSITION = #{position}
+        where ID = #{id} and DELETE_FLAG = 0
+    </update>
+    <update id="modifyFieldType">
+        alter table ${tableName}
+        modify ${fieldName}
+        <choose>
+            <when test="fieldType != null and fieldType == 'dict'">
+                varchar(255)
+            </when>
+            <otherwise>
+                ${fieldType}
+            </otherwise>
+        </choose>
+    </update>
+    <update id="renameFieldName">
+        alter table ${tableName} rename column ${oldFieldName} to ${fieldName};
+    </update>
+    <update id="copyField">
+        UPDATE ${tableName} SET ${newColumn} = ${oldColumn}
+    </update>
+    <update id="updateStatusBySn">
+        UPDATE ${tableName} SET STATUS = ${status}
+        WHERE SN = ${sn}
+    </update>
+    <update id="updateDeletedFlag">
+        UPDATE ${tableName} SET DELETE_FLAG = ${deleteFlag} WHERE SN = ${sn}
+    </update>
+    <!--    统计数量-->
+	<select id="statisticNum" resultType="java.lang.Integer">
+		select count(distinct ${fieldName})
+        from
+		<choose>
+			<when test="sql != ''">
+                (${sql}) temp
+            </when>
+			<otherwise>
+                ${tableName}
+            </otherwise>
+		</choose>
+		where DELETE_FLAG = 0 and SAVE_FLAG = 1
+	</select>
+	<!--  统计本库外借数量  -->
+	<select id="statisticLendNum" resultType="java.lang.Integer">
+        select count(*)
+        from ${tableName}
+        where DELETE_FLAG = 0
+          and STATUS >= 2
+    </select>
+	<select id="listByIds" resultType="java.util.Map">
+		select *
+        from ${tableName}
+        where ID in
+		<foreach collection="ids" item="ID" separator="," open="(" close=")">
+            #{ID}
+        </foreach>
+	</select>
+	<select id="getAllSns" resultType="java.lang.String">
+        select SN
+        from ${tableName}
+        where DELETE_FLAG = 0
+    </select>
+	<select id="listBoxCodes" resultType="java.util.Map">
+		select BOX_CODE
+        from ${tableName}
+        where BOX_CODE is not null and DELETE_FLAG = 0 and SAVE_FLAG = 1
+		<if test="boxCode != null and boxCode.trim() != ''">
+            and BOX_CODE like concat('%',#{boxCode},'%')
+        </if>
+		<if test="boxTitle != null and boxTitle.trim() != ''">
+            and BOX_TITLE like concat('%',#{boxTitle},'%')
+        </if>
+		group by BOX_CODE
+	</select>
+	<select id="listByBoxCode" resultType="java.util.Map">
+        select *
+        from ${tableName}
+        where DELETE_FLAG = 0 and SAVE_FLAG = 1 and BOX_CODE = #{boxCode}
+    </select>
+    <select id="getBaseInfo" resultType="com.nineshadow.arch.entity.BaseTemplateData">
+        select *
+        from ${tableName}
+        where id = ${id}
+    </select>
+    <select id="selectMaxId" resultType="java.lang.Integer">
+        select max(id) from ${tableName}
+    </select>
+    <select id="listArchiveBoxs" resultType="com.nineshadow.arch.vo.ArchiveBoxsVo">
+        SELECT
+            tn.BOX_TITLE as boxTitle,
+            tn.BOX_CODE as boxBarcode,
+            tn.POSITION,
+            IF(tn.STATUS = 1,1,0) as state,
+            <!--DECODE(tn.STATUS,1,1,0) as state,-->
+            f.position as direction,
+            f.value,
+            f.tier_number as remark,
+            f.name
+        FROM
+        <foreach collection="tableNames"  item="tableName" open="(" close=") as tn" separator=" UNION ALL ">
+            SELECT POSITION,BOX_TITLE,BOX_CODE,STATUS FROM ${tableName} WHERE POSITION is not null
+        </foreach>
+        inner join arch.ARCH_FRAME as f
+        ON f.id = tn.POSITION
+        WHERE
+        <foreach collection="frameIds" item="frameId" open="tn.POSITION IN (" close=")" separator=",">
+            ${frameId}
+        </foreach>
+    </select>
+    <select id="checkTableExists" resultType="java.lang.String">
+        <!-- SELECT COUNT(*) FROM user_tables WHERE table_name = #{tableName} -->
+        SHOW TABLES like #{tableName}
+    </select>
+    <select id="listByTableNamesAndPosition" resultType="com.nineshadow.arch.dto.TemplateDto">
+        SELECT * FROM
+        <foreach collection="tableNames"  item="tableName" open="(" close=") as tn" separator=" UNION ALL ">
+            SELECT NAME,SN,STATUS FROM ${tableName}
+                               WHERE POSITION = #{position}
+                               <if test="f5Type==0">
+                                   AND STATUS > 0
+                               </if>
+                               <if test="f5Type==1">
+                                   AND STATUS = 1
+                               </if>
+                               <if test="f5Type==2">
+                                   AND STATUS > 1
+                               </if>
+        </foreach>
+        LIMIT #{limit},5
+    </select>
+    <select id="listByTableNamesAndSnAndName" resultType="java.util.Map">
+        SELECT * FROM
+        <foreach collection="tables" item="tableName" open="(" close=") as tn" separator=" UNION ALL ">
+            SELECT NAME,SN,POSITION FROM ${tableName}
+            <where>
+                <if test="name!=null and name!=''">
+                    AND NAME = #{name}
+                </if>
+                <if test="sn!=null and sn!=''">
+                    AND SN = #{sn}
+                </if>
+            </where>
+        </foreach>
+    </select>
+    <select id="listUnifyQueryVo" resultType="com.nineshadow.arch.dto.vo.UnifyQueryVo">
+        SELECT * FROM
+        <foreach collection="tables" item="tableName" open="(" close=") as tn" separator=" UNION ALL ">
+            SELECT NAME,SN,POSITION FROM ${tableName}
+            <where>
+                <if test="name!=null and name!=''">
+                    AND NAME like concat('%',#{name},'%')
+                </if>
+                <if test="sn!=null and sn!=''">
+                    AND SN like concat('%',#{sn},'%')
+                </if>
+            </where>
+        </foreach>
+    </select>
+    <select id="countByTableNamesAndPositionAndStatus" resultType="java.lang.Long">
+        SELECT count(1) FROM
+        <foreach collection="tableNames"  item="tableName" open="(" close=") as tn" separator=" UNION ALL ">
+            SELECT NAME,SN,STATUS FROM ${tableName}
+            WHERE POSITION = #{position}
+            <if test="status==0">
+                AND STATUS > 0
+            </if>
+            <if test="status!=0">
+                AND STATUS = #{status}
+            </if>
+            AND DELETE_FLAG = 0
+        </foreach>
+    </select>
+    <select id="countByTableNamesAndPositionsAndStatus" resultType="java.lang.Long">
+        SELECT count(1) FROM
+        <foreach collection="tableNames"  item="tableName" open="(" close=") as tn" separator=" UNION ALL ">
+            SELECT SN FROM ${tableName}
+            <where>
+                <if test="positions!=null">
+                    <foreach collection="positions" item="position" open="AND POSITION in (" close=")" separator=",">
+                        #{position}
+                    </foreach>
+                </if>
+                <if test="status==2">
+                    AND STATUS in (2,3)
+                </if>
+                <if test="status!=2">
+                    AND STATUS = #{status}
+                </if>
+            </where>
+        AND DELETE_FLAG = 0
+        </foreach>
+    </select>
+    <select id="getBySn" resultType="java.util.Map">
+        SELECT * FROM ${tableName} WHERE SN = #{sn}
+    </select>
+    <select id="removeTemplateAndSn">
+        DELETE FROM ${tableName} WHERE SN = #{sn}
+    </select>
+    <delete id="removeTemplateAndId">
+        DELETE FROM ${tableName} WHERE id = #{dataId}
+    </delete>
+</mapper>

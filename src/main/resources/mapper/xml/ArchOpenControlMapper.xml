@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nineshadow.arch.mapper.ArchOpenControlMapper">
+  <resultMap id="BaseResultMap" type="com.nineshadow.arch.entity.ArchOpenControl">
+    <id column="id" jdbcType="INTEGER" property="id" />
+    <result column="add_flag" jdbcType="TINYINT" property="addFlag" />
+    <result column="edit_flag" jdbcType="TINYINT" property="editFlag" />
+    <result column="delete_flag" jdbcType="TINYINT" property="deleteFlag" />
+    <result column="shelf_flag" jdbcType="TINYINT" property="shelfFlag" />
+    <result column="out_shelf_flag" jdbcType="TINYINT" property="outShelfFlag" />
+    <result column="lend_flag" jdbcType="TINYINT" property="lendFlag" />
+    <result column="return_flag" jdbcType="TINYINT" property="returnFlag" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    id, add_flag, edit_flag, delete_flag, shelf_flag, out_shelf_flag, lend_flag, return_flag,
+    create_time, update_time
+  </sql>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from arch_open_control
+    where id = #{id,jdbcType=INTEGER}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Integer">
+    delete from arch_open_control
+    where id = #{id,jdbcType=INTEGER}
+  </delete>
+  <update id="updateByPrimaryKeySelective" parameterType="com.nineshadow.arch.entity.ArchOpenControl">
+    update arch_open_control
+    <set>
+      <if test="addFlag != null">
+        add_flag = #{addFlag,jdbcType=TINYINT},
+      </if>
+      <if test="editFlag != null">
+        edit_flag = #{editFlag,jdbcType=TINYINT},
+      </if>
+      <if test="deleteFlag != null">
+        delete_flag = #{deleteFlag,jdbcType=TINYINT},
+      </if>
+      <if test="shelfFlag != null">
+        shelf_flag = #{shelfFlag,jdbcType=TINYINT},
+      </if>
+      <if test="outShelfFlag != null">
+        out_shelf_flag = #{outShelfFlag,jdbcType=TINYINT},
+      </if>
+      <if test="lendFlag != null">
+        lend_flag = #{lendFlag,jdbcType=TINYINT},
+      </if>
+      <if test="returnFlag != null">
+        return_flag = #{returnFlag,jdbcType=TINYINT},
+      </if>
+      <if test="createTime != null">
+        create_time = #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateTime != null">
+        update_time = #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+    </set>
+    where id = #{id,jdbcType=INTEGER}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.nineshadow.arch.entity.ArchOpenControl">
+    update arch_open_control
+    set add_flag = #{addFlag,jdbcType=TINYINT},
+      edit_flag = #{editFlag,jdbcType=TINYINT},
+      delete_flag = #{deleteFlag,jdbcType=TINYINT},
+      shelf_flag = #{shelfFlag,jdbcType=TINYINT},
+      out_shelf_flag = #{outShelfFlag,jdbcType=TINYINT},
+      lend_flag = #{lendFlag,jdbcType=TINYINT},
+      return_flag = #{returnFlag,jdbcType=TINYINT},
+      create_time = #{createTime,jdbcType=TIMESTAMP},
+      update_time = #{updateTime,jdbcType=TIMESTAMP}
+    where id = #{id,jdbcType=INTEGER}
+  </update>
+</mapper>

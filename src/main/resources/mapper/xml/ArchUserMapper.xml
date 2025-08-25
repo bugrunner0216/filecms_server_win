@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nineshadow.arch.mapper.ArchUserMapper">
+    <sql id="Base_Column_List">
+    id, `number`, password, icon, note, `name`, phone,sex, create_time, update_time
+  </sql>
+    <select id="pageList" resultType="com.nineshadow.arch.entity.ArchUser">
+    SELECT id, number, note, name, phone,sex FROM arch_user ORDER BY create_time DESC
+  </select>
+    <select id="getRoleByUserId" resultType="java.lang.String">
+        <!-- 用户可以访问的接口 -->
+        SELECT concat(method,url) as url FROM arch_component_url where component_id in(
+          <!-- 查询的组件 -->
+          select component_id FROM arch_role_fun_permission WHERE id in(
+            <!-- 用户角色 -->
+            SELECT role_id FROM arch_user_role_log WHERE user_id=#{loginId}
+            union
+            <!-- 小组角色 -->
+            SELECT role_id FROM arch_group_role WHERE group_id IN(
+              SELECT group_id FROM arch_user_group_log WHERE user_id=#{loginId}
+            )
+          )
+        )
+    </select>
+    <select id="getRoleList" resultType="java.lang.String">
+        SELECT url FROM arch_component_url
+    </select>
+    <select id="isAdmin" resultType="java.lang.Boolean">
+        SELECT
+        IF(count(1) = 0,false,true)
+        <!--DECODE(count(1),0,false,true)-->
+        FROM arch_user_group_log as augl,arch_user_group as aug
+        WHERE augl.group_id=aug.id AND aug.system_flag = 1  AND augl.user_id=#{loginId}
+    </select>
+    <select id="getReturnUser" resultType="com.nineshadow.arch.entity.ArchUser">
+        SELECT id,number,name,phone FROM arch_user WHERE id IN (
+          SELECT user_id FROM arch_user_role_log WHERE role_id IN
+            <foreach collection="roleIds" item="roleId" open="(" close=")" separator=",">
+                #{roleId}
+            </foreach>
+          union
+          SELECT user_id FROM arch_user_group_log WHERE group_id IN (
+            <!--有权限的组-->
+            SELECT group_id FROM arch_group_role WHERE role_id IN
+            <foreach collection="roleIds" item="roleId" open="(" close=")" separator=",">
+                #{roleId}
+            </foreach>
+            union
+            <!--系统管理员组-->
+            SELECT id FROM arch_user_group WHERE system_flag = 1
+          )
+        )
+    </select>
+</mapper>

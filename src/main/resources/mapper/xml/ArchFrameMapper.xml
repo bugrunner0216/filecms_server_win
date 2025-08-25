@@ -1,0 +1,394 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nineshadow.arch.mapper.ArchFrameMapper">
+    <resultMap id="BaseResultMap" type="com.nineshadow.arch.entity.ArchFrame">
+        <id column="id" jdbcType="INTEGER" property="id"/>
+        <result column="root_id" jdbcType="INTEGER" property="rootId"/>
+        <result column="type" jdbcType="TINYINT" property="type"/>
+        <result column="parent_id" jdbcType="INTEGER" property="parentId"/>
+        <result column="name" jdbcType="VARCHAR" property="name"/>
+        <result column="code" jdbcType="VARCHAR" property="code"/>
+        <result column="tier" jdbcType="VARCHAR" property="tier"/>
+        <result column="value" jdbcType="VARCHAR" property="value"/>
+        <result column="num" jdbcType="INTEGER" property="num"/>
+        <result column="open_flag" jdbcType="INTEGER" property="openFlag"/>
+        <result column="open_column" jdbcType="VARCHAR" property="openColumn"/>
+        <result column="fixed_column" jdbcType="INTEGER" property="fixedColumn"/>
+        <result column="create_time" jdbcType="TIMESTAMP" property="createTime"/>
+        <result column="update_time" jdbcType="TIMESTAMP" property="updateTime"/>
+    </resultMap>
+    <sql id="Base_Column_List">
+        id
+        , root_id, `type`, parent_id,tier,tier_number,`value`,value_number, `name`,name_number, code, num, create_time, update_time
+    </sql>
+    <select id="getByName" resultType="com.nineshadow.arch.entity.ArchFrame">
+        select
+        <include refid="Base_Column_List"/>
+        from arch_frame
+        where name = #{name} limit 1
+    </select>
+    <select id="groupNameByParentId" resultType="com.nineshadow.arch.entity.ArchFrame">
+        SELECT
+               name,
+               position,
+               MAX(name_number) as name_number
+        FROM arch_frame
+        WHERE parent_id = #{parentId}
+          AND name is not null
+        GROUP BY name, position
+        order By name_number,position
+    </select>
+    <select id="groupTierByParentId" resultType="com.nineshadow.arch.entity.ArchFrame">
+        SELECT
+               tier as name,
+               MAX(tier_number) as name_number
+        FROM arch_frame
+        WHERE parent_id = #{parentId}
+          AND tier is not null
+        GROUP BY tier
+        order By name_number
+    </select>
+    <select id="sumCapacity" resultType="java.lang.Long">
+        <!-- select sum(num) from arch_frame where `type` = 4 -->
+        select sum(num) from arch_frame where type = 4
+    </select>
+    <select id="getIdsByUserId" resultType="java.lang.Integer">
+        SELECT lib_id FROM arch_role_lib_permission
+        WHERE role_id IN (
+        SELECT id FROM arch_role WHERE type >= #{type} AND id in(
+        <!-- 用户角色 -->
+        SELECT role_id FROM arch_user_role_log WHERE user_id=#{loginId}
+        union
+        <!-- 小组角色 -->
+        SELECT role_id FROM arch_group_role WHERE group_id IN(
+        SELECT group_id FROM arch_user_group_log WHERE user_id=#{loginId}
+        )
+        )
+        )
+    </select>
+    <select id="getIdsByUserIdAndParentId" resultType="java.lang.Integer">
+
+    </select>
+    <select id="getrootIdsByUserId" resultType="java.lang.Integer">
+        SELECT DISTINCT af.root_id FROM arch_role_lib_permission as rlp,arch_frame as af
+        WHERE rlp.lib_id = af.id AND rlp.role_id IN (
+        SELECT id FROM arch_role WHERE type >= #{type} AND id in(
+        <!-- 用户角色 -->
+        SELECT role_id FROM arch_user_role_log WHERE user_id=#{userId}
+        union
+        <!-- 小组角色 -->
+        SELECT role_id FROM arch_group_role WHERE group_id IN(
+        SELECT group_id FROM arch_user_group_log WHERE user_id=#{userId}
+        )
+        )
+        )
+    </select>
+    <select id="countByType" resultType="java.lang.Integer">
+        SELECT count(1)
+        FROM arch_frame
+        WHERE type = #{type}
+    </select>
+    <select id="getRoomData" resultType="com.nineshadow.arch.vo.WarehouseVo">
+        SELECT
+        f.id,f.name,h.humidity,h.temperature
+        FROM
+        arch_frame as f LEFT JOIN arch_humiture as h
+        ON f.id = h.frame_id
+        WHERE
+        f.type = 0
+        <if test="libraryId!=null and libraryId!=''">
+            AND f.id = #{libraryId}
+        </if>
+    </select>
+    <select id="getAreasVoByIdAndType" resultType="com.nineshadow.arch.vo.FrameControlVo">
+        SELECT f.id,
+               f.name,
+               f.value,
+               c.ventilate_flag as wind,
+               c.lock_flag      as `lock`,
+               c.scram_flag     as stop
+        FROM arch_frame as f
+                 LEFT JOIN arch_frame_control as c
+                           ON f.id = c.frame_id
+        WHERE f.type = #{type}
+          AND f.parent_id = #{parentId}
+    </select>
+    <select id="getIdsByParentId" resultType="com.nineshadow.arch.vo.ColumnsVo">
+        SELECT id,
+               name,
+               value,
+               open_flag,
+               open_column,
+               fixed_column,
+               inside_column_number as dynamicId
+        FROM arch_frame
+        WHERE parent_id = #{parentId}
+    </select>
+    <select id="getIdsByRoomIdAndTypeAndValue" resultType="java.lang.Integer">
+        SELECT id
+        FROM arch_frame
+        WHERE root_id = #{roomId}
+          AND type = #{type}
+          AND value like concat(#{value}, '%')
+        ORDER BY inside_column_number ASC
+    </select>
+    <select id="countLayerByRoomIdAndTypeAndValue" resultType="java.lang.Integer">
+        SELECT id
+        FROM arch_frame
+        WHERE root_id = #{roomId}
+          AND type = #{type}
+          AND value like concat(#{value}, '%')
+        GROUP BY parent_id, tier;
+    </select>
+    <select id="getLayerNodeByRootIdAndValue" resultType="com.nineshadow.arch.vo.LayerNode">
+        SELECT (SELECT count(1)
+                FROM (SELECT DISTINCT tier, parent_id
+                      FROM arch_frame
+                      WHERE root_id = #{rootId}
+                        AND type = 4
+                        AND value like concat(#{value}, '%')
+                        <if test="position!=null">
+                            AND position = #{position}
+                        </if>
+                      ) as a
+                ) as layers,
+               (SELECT count(1)
+                FROM (SELECT DISTINCT name, parent_id
+                      FROM arch_frame
+                      WHERE root_id = #{rootId}
+                        AND type = 4
+                        AND value like concat(#{value}, '%')
+                        <if test="position!=null">
+                            AND position = #{position}
+                        </if>
+                      ) as a
+                ) as sections
+    </select>
+    <select id="getParentIdById" resultType="java.lang.Integer">
+        SELECT parent_id
+        FROM arch_frame
+        WHERE id = #{id}
+    </select>
+    <select id="listIdsByParentId" resultType="java.lang.Integer">
+        SELECT id
+        FROM arch_frame
+        WHERE parent_id = #{parentId}
+    </select>
+    <select id="getByIdAndType" resultType="com.nineshadow.arch.entity.ArchFrame">
+        SELECT *
+        FROM arch_frame
+        WHERE id = #{id}
+          AND type = #{type}
+    </select>
+    <select id="getByParentId" resultType="com.nineshadow.arch.entity.ArchFrame">
+        SELECT *
+        FROM arch_frame
+        WHERE parent_id = #{parentId}
+    </select>
+    <!--<select id="listNotFixedColumnByParentId" resultType="com.nineshadow.arch.vo.ColumnConfigVo">
+        SELECT id,face_type FROM arch_frame WHERE parent_id = #{parentId} AND fixed_column = 0
+    </select>-->
+    <select id="countLayerByParentId" resultType="java.lang.Integer">
+        SELECT count(1)
+        FROM (SELECT DISTINCT tier, parent_id
+              FROM arch_frame
+              WHERE type = ${@com.nineshadow.arch.enums.FrameEnum@NODAL_LAYER.key}
+                AND parent_id = #{parentId}
+                AND position = #{position}) as a
+    </select>
+    <select id="countSectionByParentId" resultType="java.lang.Integer">
+        SELECT count(1)
+        FROM (SELECT DISTINCT name, parent_id
+              FROM arch_frame
+              WHERE type = ${@com.nineshadow.arch.enums.FrameEnum@NODAL_LAYER.key}
+                AND parent_id = #{parentId}
+                AND position = #{position}) as a
+    </select>
+    <select id="getTiersByParentId" resultType="com.nineshadow.arch.vo.frame.NameNumberVo">
+        SELECT
+            MAX(tier) as name,
+            tier_number as nameNumber
+        FROM arch_frame
+        <where>
+            AND type = ${@com.nineshadow.arch.enums.FrameEnum@NODAL_LAYER.key}
+            <if test="parentId!=null">
+                AND parent_id = #{parentId}
+            </if>
+            <if test="position!=null">
+                AND position = #{position}
+            </if>
+        </where>
+        GROUP BY tier_number
+        ORDER BY tier_number DESC, name DESC
+            limit #{num}
+    </select>
+    <select id="getNamesByParentId" resultType="com.nineshadow.arch.vo.frame.NameNumberVo">
+        SELECT
+            MAX(name) as name,
+            name_number
+        FROM arch_frame
+        <where>
+            AND type = ${@com.nineshadow.arch.enums.FrameEnum@NODAL_LAYER.key}
+            <if test="parentId!=null">
+                AND parent_id = #{parentId}
+            </if>
+            <if test="position!=null">
+                AND position = #{position}
+            </if>
+        </where>
+        GROUP BY name_number
+        ORDER BY name_number DESC, name DESC
+            limit #{num}
+    </select>
+    <select id="getTheLatestData" resultType="com.nineshadow.arch.entity.ArchFrame">
+        SELECT * FROM arch_frame
+        <where>
+            <if test="parentId!=null">
+                AND parent_id=#{parentId}
+            </if>
+            <if test="name!=null and name!=''">
+                AND name=#{name}
+            </if>
+            <if test="tier!=null and tier!=''">
+                AND tier=#{tier}
+            </if>
+            <if test="position!=null">
+                AND position=#{position}
+            </if>
+        </where>
+        ORDER BY
+        inside_column_number DESC,
+        <if test="orderName">
+            name_number
+        </if>
+        <if test="!orderName">
+            tier_number
+        </if>
+        DESC
+        LIMIT 1
+    </select>
+    <select id="getNamesByParentIdAndNePosition" resultType="java.lang.String">
+        SELECT name
+        FROM ARCH.arch_frame
+        WHERE parent_id = #{parentId}
+          AND type = 4
+          AND position != #{position}
+          AND
+            name not in (
+            SELECT DISTINCT name FROM arch_frame WHERE parent_id = #{parentId}
+          AND type = 4
+          AND position = #{position}
+            )
+        GROUP BY name
+        ORDER BY 'inside_column_number', name
+            LIMIT #{limit}
+    </select>
+    <select id="getByInsideColumnNumber" resultType="com.nineshadow.arch.entity.ArchFrame">
+        select
+        <include refid="Base_Column_List"/>
+        from arch_frame
+        where inside_column_number = #{insideColumnNumber}
+        AND type = #{type}
+        limit 1
+    </select>
+    <select id="getByNameNumberAndType" resultType="com.nineshadow.arch.entity.ArchFrame">
+        select
+        <include refid="Base_Column_List"/>
+        from arch_frame
+        where name_number = #{nameNumber}
+        AND type = #{type}
+        limit 1
+    </select>
+    <select id="getInsideColumnNumberByType" resultType="java.lang.Integer">
+        SELECT name_number
+        FROM arch_frame
+        WHERE type = #{type}
+          and name_number is not null
+        ORDER BY name_number DESC limit 1
+    </select>
+    <select id="getLayerNodesByParentId" resultType="com.nineshadow.arch.vo.LayerNode">
+        SELECT
+            name, count(1) as layers,MAX(name_number) as sections
+        FROM arch_frame
+        WHERE type = ${@com.nineshadow.arch.enums.FrameEnum@NODAL_LAYER.key}
+          AND parent_id = #{parentId}
+          AND position = #{position}
+        GROUP BY name
+        order by sections ASC
+    </select>
+    <select id="whichLayer" resultType="java.lang.Integer">
+        SELECT
+            rank
+        FROM (
+              SELECT id,
+                     ROWNUM as rank
+              FROM arch_frame
+              WHERE type = ${@com.nineshadow.arch.enums.FrameEnum@NODAL_LAYER.key}
+                AND parent_id = #{parentId}
+                AND position = #{position}
+                AND name = #{name}
+              ) as d
+        WHERE id = #{id}
+    </select>
+
+    <select id="getLayersByParentIdAndPosition" resultType="java.lang.String">
+        SELECT
+            tier_number
+        FROM arch_frame
+        WHERE parent_id = #{parentId}
+        AND position = #{position}
+        GROUP BY tier_number
+        order by tier_number ASC
+    </select>
+    <select id="listIdByParentIdAndPosition" resultType="java.lang.Integer">
+        SELECT id FROM arch_frame
+                  WHERE parent_id = #{parentId}
+                    AND position = #{position}
+        ORDER BY name,inside_column_number
+    </select>
+    <select id="firstTheSectionAndThenTheLayer" resultType="com.nineshadow.arch.entity.ArchFrame">
+        SELECT * FROM arch_frame
+        WHERE parent_id = #{parentId}
+        AND position = #{position}
+        AND name = #{name}
+        ORDER BY tier_number ASC
+    </select>
+    <select id="getFixedColumn" resultType="com.nineshadow.arch.entity.ArchFrame">
+        SELECT * FROM arch_frame
+        where
+              INSIDE_COLUMN_NUMBER = 0
+          AND type = ${@com.nineshadow.arch.enums.FrameEnum@COLUMN.key}
+          AND position = ${@com.nineshadow.arch.enums.PositionEnum@MIDDLE.key}
+          AND value like concat(#{value},'%')
+    </select>
+    <select id="getTierNumberByTierAndParentId" resultType="java.lang.Integer">
+        SELECT
+            tier_number
+        FROM
+            arch_frame
+        where
+          type = ${@com.nineshadow.arch.enums.FrameEnum@NODAL_LAYER.key}
+          AND parent_id = #{parentId}
+          AND tier = #{tier}
+        limit 1
+    </select>
+    <select id="getNameNumberByNameAndParentId" resultType="java.lang.Integer">
+        SELECT
+            name_number
+        FROM
+            arch_frame
+        where
+            type = ${@com.nineshadow.arch.enums.FrameEnum@NODAL_LAYER.key}
+          AND parent_id = #{parentId}
+          AND name = #{name}
+            limit 1
+    </select>
+    <update id="updateOpenFlagByParent">
+        update arch_frame
+        set open_flag = #{openFlag}
+        where parent_id = #{parentId}
+    </update>
+    <update id="test">
+        SELECT * FROM ${frame.value} WHERE #{frame.id} = #{frame.id}
+    </update>
+</mapper>

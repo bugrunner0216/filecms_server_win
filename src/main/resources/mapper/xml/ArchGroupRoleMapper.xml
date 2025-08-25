@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nineshadow.arch.mapper.ArchGroupRoleMapper">
+    <sql id="Base_Column_List">
+      id,role_id,group_id,create_time,update_time
+    </sql>
+    <select id="pageRoleListByGroupId" resultType="com.nineshadow.arch.vo.GroupRoleLogVo">
+        SELECT
+        ar.id,
+        ar.name,
+        #{groupId} as groupId,
+        ar.describe,
+        IF(agr.id IS NULL,0,1) as type
+        <!-- DECODE(agr.id,NULL,0,1)as type -->
+        FROM arch_role as ar LEFT JOIN arch_group_role as agr ON ar.id = agr.role_id
+        AND agr.group_id=#{groupId}
+    </select>
+    <select id="getByGroupIdAndRoleId" resultType="com.nineshadow.arch.entity.ArchGroupRole">
+        SELECT <include refid="Base_Column_List"/> FROM arch_group_role WHERE role_id =#{roleId} AND group_id=#{groupId}
+    </select>
+
+</mapper>

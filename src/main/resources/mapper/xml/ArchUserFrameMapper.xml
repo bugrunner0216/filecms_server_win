@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nineshadow.arch.mapper.ArchUserFrameMapper">
+    <resultMap id="BaseResultMap" type="com.nineshadow.arch.entity.ArchUserFrame">
+        <id column="id" jdbcType="INTEGER" property="id" />
+        <result column="user_id" jdbcType="INTEGER" property="userId" />
+        <result column="frame_id" jdbcType="INTEGER" property="frameId" />
+        <result column="type" jdbcType="INTEGER" property="type" />
+        <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+        <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+    </resultMap>
+    <sql id="Base_Column_List">
+        id, user_id, frame_id, `type`, create_time, update_time
+    </sql>
+    <select id="getByUserIdAndFrameId" resultType="com.nineshadow.arch.entity.ArchUserFrame">
+        SELECT <include refid="Base_Column_List"/> FROM arch_user_frame
+        WHERE user_id = #{userId} AND frame_id = #{frameId}
+        LIMIT 1
+        <!--<where>
+            <if test="userId!=null">
+                AND user_id = #{userId}
+            </if>
+            <if test="frameId!=null">
+                AND frame_id = #{frameId}
+            </if>
+        </where>-->
+    </select>
+</mapper>
